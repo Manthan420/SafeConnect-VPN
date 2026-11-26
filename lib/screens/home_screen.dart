@@ -1,6 +1,7 @@
 
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
+import 'server_selection_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -11,12 +12,35 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
 
-  // Demo connection status
   bool isConnected = false;
 
-  // Selected server
   String selectedCountry = 'Canada';
   String selectedCity = 'Toronto';
+  String selectedPing = '24';
+  String selectedFlag = '🇨🇦';
+
+  Future<void> openServerSelection() async {
+
+    final selectedServer =
+    await Navigator.push<Map<String, String>>(
+      context,
+
+      MaterialPageRoute(
+        builder: (context) => ServerSelectionScreen(
+          currentCountry: selectedCountry,
+        ),
+      ),
+    );
+
+    if (selectedServer != null) {
+      setState(() {
+        selectedCountry = selectedServer['country']!;
+        selectedCity = selectedServer['city']!;
+        selectedPing = selectedServer['ping']!;
+        selectedFlag = selectedServer['flag']!;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -136,21 +160,15 @@ class _HomeScreenState extends State<HomeScreen> {
 
                 child: InkWell(
                   onTap: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text(
-                          'Server selection will be available next.',
-                        ),
-                      ),
-                    );
+                    openServerSelection();
                   },
 
                   child: Row(
                     children: [
-                      const Text(
-                        '🇨🇦',
-                        style: TextStyle(fontSize: 32),
-                      ),
+                      Text(
+                      selectedFlag,
+                      style: const TextStyle(fontSize: 32),
+                    ),
 
                       const SizedBox(width: 15),
 
@@ -176,9 +194,10 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                             ),
                             Text(
-                              '$selectedCity · 24 ms',
+                              '$selectedCity · $selectedPing ms',
                               style: const TextStyle(
                                 color: AppTheme.textSecondary,
+                                fontSize: 13,
                               ),
                             ),
                           ],
@@ -256,12 +275,13 @@ class _HomeScreenState extends State<HomeScreen> {
         type: BottomNavigationBarType.fixed,
 
         onTap: (index) {
-          if (index != 0) {
+          if (index == 1) {
+            openServerSelection();
+          }
+          else if (index != 0) {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
-                content: Text(
-                  'This screen will be implemented next.',
-                ),
+                content: Text('Coming soon!'),
               ),
             );
           }

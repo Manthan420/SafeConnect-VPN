@@ -1,0 +1,194 @@
+
+import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
+
+class ServerSelectionScreen extends StatelessWidget {
+  final String currentCountry;
+
+  const ServerSelectionScreen({
+    super.key,
+    required this.currentCountry,
+  });
+
+  // Our two available VPN locations
+  final List<Map<String, String>> servers = const [
+    {
+      'country': 'Canada',
+      'city': 'Toronto',
+      'ping': '24',
+      'flag': '🇨🇦',
+    },
+    {
+      'country': 'USA',
+      'city': 'New York',
+      'ping': '38',
+      'flag': '🇺🇸',
+    },
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Select Server'),
+      ),
+
+      body: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Choose a location for your connection.',
+              style: TextStyle(
+                color: AppTheme.textSecondary,
+                fontSize: 14,
+              ),
+            ),
+
+            const SizedBox(height: 25),
+
+            const Text(
+              'AVAILABLE LOCATIONS',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+                color: AppTheme.accent,
+              ),
+            ),
+
+            const SizedBox(height: 15),
+
+            Expanded(
+              child: ListView.builder(
+                itemCount: servers.length,
+                itemBuilder: (context, index) {
+                  final server = servers[index];
+
+                  final bool isSelected =
+                      server['country'] == currentCountry;
+
+                  return Container(
+                    margin: const EdgeInsets.only(bottom: 15),
+                    decoration: BoxDecoration(
+                      color: AppTheme.card,
+                      borderRadius: BorderRadius.circular(15),
+                      border: Border.all(
+                        color: isSelected
+                            ? AppTheme.primary
+                            : Colors.transparent,
+                        width: 1.5,
+                      ),
+                    ),
+
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(15),
+                      onTap: () {
+                        Navigator.pop(context, server);
+                      },
+
+                      child: Padding(
+                        padding: const EdgeInsets.all(18),
+                        child: Row(
+                          children: [
+                            Text(
+                              server['flag']!,
+                              style: const TextStyle(fontSize: 30),
+                            ),
+
+                            const SizedBox(width: 15),
+
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment:
+                                CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    server['country']!,
+                                    style: const TextStyle(
+                                      fontSize: 17,
+                                      fontWeight: FontWeight.bold,
+                                      color: AppTheme.textPrimary,
+                                    ),
+                                  ),
+
+                                  const SizedBox(height: 5),
+
+                                  Text(
+                                    '${server['city']} · ${server['ping']} ms',
+                                    style: const TextStyle(
+                                      color: AppTheme.textSecondary,
+                                      fontSize: 13,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+
+                            if (isSelected)
+                              const Icon(
+                                Icons.check_circle,
+                                color: AppTheme.accent,
+                              )
+                            else
+                              const Text(
+                                'Select',
+                                style: TextStyle(
+                                  color: AppTheme.accent,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+
+      // Bottom navigation
+      bottomNavigationBar: BottomNavigationBar(
+        backgroundColor: AppTheme.card,
+        currentIndex: 1,
+        selectedItemColor: AppTheme.accent,
+        unselectedItemColor: AppTheme.textSecondary,
+        type: BottomNavigationBarType.fixed,
+
+        onTap: (index) {
+          if (index == 0) {
+            Navigator.pop(context);
+          } else if (index == 2 || index == 3) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('Coming soon!'),
+              ),
+            );
+          }
+        },
+
+        items: const [
+          BottomNavigationBarItem(
+            icon: Icon(Icons.home_outlined),
+            label: 'Home',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.dns_outlined),
+            label: 'Servers',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.speed),
+            label: 'Speed Test',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.settings_outlined),
+            label: 'Settings',
+          ),
+        ],
+      ),
+    );
+  }
+}
