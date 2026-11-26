@@ -1,6 +1,9 @@
+import 'dart:async';
 
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
+import 'package:wireguard_flutter/wireguard_flutter.dart';
+import '../services/vpn_service.dart';
 import 'server_selection_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -12,7 +15,50 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
 
-  bool isConnected = false;
+  final _vpn = VpnService.instance;
+  StreamSubscription<VpnStage>? _stageSub;
+  VpnStage stage = VpnStage.disconnected;
+
+  bool get isConnected => stage == VpnStage.connected;
+  bool get isBusy =>
+      stage == VpnStage.connecting ||
+      stage == VpnStage.preparing ||
+      stage == VpnStage.disconnecting;
+
+  @override
+  void initState() {
+    super.initState();
+    _stageSub = _vpn.stages.listen((s) {
+      if (mounted) setState(() => stage = s);
+    });
+  }
+
+  @override
+  void dispose() {
+    _stageSub?.cancel();
+    super.dispose();
+  }
+
+  Future<void> toggleConnection() async {
+    try {
+      if (isConnected) {
+        await _vpn.disconnect();
+      } else {
+        await _vpn.connect();
+      }
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      // TODO: send the user to the login screen once it exists.
+      showError(e.unauthorized ? 'Please log in first' : e.message);
+    } catch (_) {
+      showError('Could not connect. Check your network and try again.');
+    }
+  }
+
+  void showError(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  }
 
   String selectedCountry = 'Canada';
   String selectedCity = 'Toronto';
@@ -81,7 +127,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   Text(
                     isConnected
                         ? 'Connected'
-                        : 'Not Connected',
+                        : isBusy
+                            ? 'Connecting...'
+                            : 'Not Connected',
                     style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w600,
@@ -110,11 +158,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   width: 180,
                   height: 180,
                   child: ElevatedButton(
-                    onPressed: () {
-                      setState(() {
-                        isConnected = !isConnected;
-                      });
-                    },
+                    onPressed: isBusy ? null : toggleConnection,
 
                     style: ElevatedButton.styleFrom(
                       backgroundColor: isConnected

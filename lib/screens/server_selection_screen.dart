@@ -1,37 +1,23 @@
-
 import 'package:flutter/material.dart';
+
 import '../theme/app_theme.dart';
 
 class ServerSelectionScreen extends StatelessWidget {
   final String currentCountry;
 
-  const ServerSelectionScreen({
-    super.key,
-    required this.currentCountry,
-  });
+  const ServerSelectionScreen({super.key, required this.currentCountry});
 
   // Our two available VPN locations
+  // todo -> dynamic
   final List<Map<String, String>> servers = const [
-    {
-      'country': 'Canada',
-      'city': 'Toronto',
-      'ping': '24',
-      'flag': '🇨🇦',
-    },
-    {
-      'country': 'USA',
-      'city': 'New York',
-      'ping': '38',
-      'flag': '🇺🇸',
-    },
+    {'country': 'Canada', 'city': 'Toronto', 'ping': '24', 'flag': '🇨🇦'},
+    {'country': 'USA', 'city': 'New York', 'ping': '38', 'flag': '🇺🇸'},
   ];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Select Server'),
-      ),
+      appBar: AppBar(title: const Text('Select Server')),
 
       body: Padding(
         padding: const EdgeInsets.all(20),
@@ -40,10 +26,7 @@ class ServerSelectionScreen extends StatelessWidget {
           children: [
             const Text(
               'Choose a location for your connection.',
-              style: TextStyle(
-                color: AppTheme.textSecondary,
-                fontSize: 14,
-              ),
+              style: TextStyle(color: AppTheme.textSecondary, fontSize: 14),
             ),
 
             const SizedBox(height: 25),
@@ -65,8 +48,7 @@ class ServerSelectionScreen extends StatelessWidget {
                 itemBuilder: (context, index) {
                   final server = servers[index];
 
-                  final bool isSelected =
-                      server['country'] == currentCountry;
+                  final bool isSelected = server['country'] == currentCountry;
 
                   return Container(
                     margin: const EdgeInsets.only(bottom: 15),
@@ -100,8 +82,7 @@ class ServerSelectionScreen extends StatelessWidget {
 
                             Expanded(
                               child: Column(
-                                crossAxisAlignment:
-                                CrossAxisAlignment.start,
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
                                     server['country']!,
@@ -162,11 +143,8 @@ class ServerSelectionScreen extends StatelessWidget {
           if (index == 0) {
             Navigator.pop(context);
           } else if (index == 2 || index == 3) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Coming soon!'),
-              ),
-            );
+            ScaffoldMessenger.of(context)
+                .showSnackBar(const SnackBar(content: Text('Coming soon!')));
           }
         },
 
@@ -179,10 +157,7 @@ class ServerSelectionScreen extends StatelessWidget {
             icon: Icon(Icons.dns_outlined),
             label: 'Servers',
           ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.speed),
-            label: 'Speed Test',
-          ),
+          BottomNavigationBarItem(icon: Icon(Icons.speed), label: 'Speed Test'),
           BottomNavigationBarItem(
             icon: Icon(Icons.settings_outlined),
             label: 'Settings',
