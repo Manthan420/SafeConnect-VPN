@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
+import 'settings_screen.dart';
+import 'speed_test_screen.dart';
 
 class ServerSelectionScreen extends StatelessWidget {
   final String currentCountry;
@@ -141,10 +143,38 @@ class ServerSelectionScreen extends StatelessWidget {
 
         onTap: (index) {
           if (index == 0) {
-            Navigator.pop(context);
-          } else if (index == 2 || index == 3) {
-            ScaffoldMessenger.of(context)
-                .showSnackBar(const SnackBar(content: Text('Coming soon!')));
+            Navigator.popUntil(
+              context,
+                  (route) => route.isFirst,
+            );
+          } else if (index == 1) {
+            // Already on Servers screen
+          } else if (index == 2) {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const SpeedTestScreen(),
+              ),
+            );
+          } else if (index == 3) {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (settingsContext) => SettingsScreen(
+                  onServersTap: () {
+                    Navigator.push(
+                      settingsContext,
+                      MaterialPageRoute(
+                        builder: (context) =>
+                        const ServerSelectionScreen(
+                          currentCountry: 'Canada',
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            );
           }
         },
 

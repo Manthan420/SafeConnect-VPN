@@ -5,6 +5,8 @@ import '../theme/app_theme.dart';
 import 'package:wireguard_flutter/wireguard_flutter.dart';
 import '../services/vpn_service.dart';
 import 'server_selection_screen.dart';
+import 'settings_screen.dart';
+import 'speed_test_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -321,11 +323,23 @@ class _HomeScreenState extends State<HomeScreen> {
         onTap: (index) {
           if (index == 1) {
             openServerSelection();
-          }
-          else if (index != 0) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Coming soon!'),
+          } else if (index == 3) {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => SettingsScreen(
+                  onServersTap: () {
+                    Navigator.pop(context);
+                    openServerSelection();
+                  },
+                ),
+              ),
+            );
+          } else if (index == 2) {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const SpeedTestScreen(),
               ),
             );
           }
