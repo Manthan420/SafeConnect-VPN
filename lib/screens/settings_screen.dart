@@ -83,10 +83,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       value: 'WireGuard',
                       child: Text('WireGuard'),
                     ),
-                    DropdownMenuItem(
-                      value: 'OpenVPN',
-                      child: Text('OpenVPN'),
-                    ),
                   ],
                   onChanged: (value) {
                     if (value != null) {
@@ -133,34 +129,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
           const SizedBox(height: 12),
 
-          // Kill Switch
-          Container(
-            decoration: BoxDecoration(
-              color: AppTheme.card,
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: SwitchListTile(
-              secondary: const Icon(
-                Icons.security,
-                color: AppTheme.accent,
-              ),
-              title: const Text('Kill Switch'),
-              subtitle: const Text(
-                'Block traffic if VPN disconnects',
-                style: TextStyle(
-                  color: AppTheme.textSecondary,
-                  fontSize: 12,
-                ),
-              ),
-              value: killSwitch,
-              activeThumbColor: AppTheme.primary,
-              onChanged: (value) {
-                setState(() {
-                  killSwitch = value;
-                });
-              },
-            ),
-          ),
 
           const SizedBox(height: 25),
 

@@ -7,6 +7,8 @@ import '../services/vpn_service.dart';
 import 'server_selection_screen.dart';
 import 'settings_screen.dart';
 import 'speed_test_screen.dart';
+import 'connection_details_screen.dart';
+import 'devices_history_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -102,6 +104,80 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             const SizedBox(width: 10),
             const Text('SafeConnect VPN'),
+          ],
+        ),
+      ),
+
+      drawer: Drawer(
+        child: ListView(
+          padding: EdgeInsets.zero,
+          children: [
+            DrawerHeader(
+              decoration: BoxDecoration(
+                color: AppTheme.primary,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: const [
+                  Icon(
+                    Icons.shield_outlined,
+                    color: Colors.white,
+                    size: 35,
+                  ),
+                  SizedBox(height: 10),
+                  Text(
+                    'SafeConnect VPN',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  Text(
+                    'Secure your connection',
+                    style: TextStyle(
+                      color: Colors.white70,
+                      fontSize: 13,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            ListTile(
+              leading: const Icon(Icons.info_outline),
+              title: const Text('Connection Details'),
+              onTap: () {
+                Navigator.pop(context);
+
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => ConnectionDetailsScreen(
+                      currentCountry: selectedCountry,
+                      currentCity: selectedCity,
+                      currentPing: selectedPing,
+                      isConnected: isConnected,
+                    ),
+                  ),
+                );
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.devices_outlined),
+              title: const Text('Devices & History'),
+              onTap: () {
+                Navigator.pop(context);
+
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const DevicesHistoryScreen(),
+                  ),
+                );
+              },
+            ),
           ],
         ),
       ),
