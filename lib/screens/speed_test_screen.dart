@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../services/speed_test_service.dart';
 import '../theme/app_theme.dart';
 import 'server_selection_screen.dart';
 import 'settings_screen.dart';
@@ -11,10 +12,92 @@ class SpeedTestScreen extends StatefulWidget {
 }
 
 class _SpeedTestScreenState extends State<SpeedTestScreen> {
+  final _speedTest = SpeedTestService();
 
+  SpeedTestPhase _phase = SpeedTestPhase.idle;
   String downloadSpeed = '--';
   String uploadSpeed = '--';
   String ping = '--';
+
+  bool get _isRunning =>
+      _phase == SpeedTestPhase.ping ||
+      _phase == SpeedTestPhase.download ||
+      _phase == SpeedTestPhase.upload;
+
+  String get _statusText {
+    switch (_phase) {
+      case SpeedTestPhase.idle:
+        return 'Check your connection speed';
+      case SpeedTestPhase.ping:
+        return 'Testing ping...';
+      case SpeedTestPhase.download:
+        return 'Testing download speed...';
+      case SpeedTestPhase.upload:
+        return 'Testing upload speed...';
+      case SpeedTestPhase.done:
+        return 'Speed test complete';
+      case SpeedTestPhase.error:
+        return 'Test failed — tap below to retry';
+    }
+  }
+
+  String get _gaugeValue {
+    if (_phase == SpeedTestPhase.upload) return uploadSpeed;
+    return downloadSpeed;
+  }
+
+  String get _gaugeLabel {
+    if (_phase == SpeedTestPhase.upload) return 'Upload Mbps';
+    return 'Mbps';
+  }
+
+  @override
+  void dispose() {
+    // Stop any running test if the user leaves this screen.
+    _speedTest.cancel();
+    super.dispose();
+  }
+
+  // Starts a new test, or cancels it if one is already running.
+  Future<void> _toggleTest() async {
+    if (_isRunning) {
+      _speedTest.cancel();
+      setState(() {
+        _phase = SpeedTestPhase.idle;
+      });
+      return;
+    }
+
+    setState(() {
+      _phase = SpeedTestPhase.ping;
+      downloadSpeed = '--';
+      uploadSpeed = '--';
+      ping = '--';
+    });
+
+    await _speedTest.run((progress) {
+      if (!mounted) return;
+      setState(() {
+        _phase = progress.phase;
+        if (progress.pingMs != null) {
+          ping = '${progress.pingMs}';
+        }
+        if (progress.downloadMbps != null) {
+          downloadSpeed = progress.downloadMbps!.toStringAsFixed(1);
+        }
+        if (progress.uploadMbps != null) {
+          uploadSpeed = progress.uploadMbps!.toStringAsFixed(1);
+        }
+      });
+
+      if (progress.phase == SpeedTestPhase.error &&
+          progress.errorMessage != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(progress.errorMessage!)),
+        );
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -31,9 +114,9 @@ class _SpeedTestScreenState extends State<SpeedTestScreen> {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
 
-              const Text(
-                'Check your connection speed',
-                style: TextStyle(
+              Text(
+                _statusText,
+                style: const TextStyle(
                   color: AppTheme.textSecondary,
                   fontSize: 14,
                 ),
@@ -45,7 +128,6 @@ class _SpeedTestScreenState extends State<SpeedTestScreen> {
               Container(
                 width: 190,
                 height: 190,
-
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   border: Border.all(
@@ -54,30 +136,25 @@ class _SpeedTestScreenState extends State<SpeedTestScreen> {
                   ),
                   color: AppTheme.card,
                 ),
-
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-
                     const Icon(
                       Icons.speed,
                       color: AppTheme.accent,
                       size: 35,
                     ),
-
                     const SizedBox(height: 10),
-
                     Text(
-                      downloadSpeed,
+                      _gaugeValue,
                       style: const TextStyle(
                         fontSize: 35,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-
-                    const Text(
-                      'Mbps',
-                      style: TextStyle(
+                    Text(
+                      _gaugeLabel,
+                      style: const TextStyle(
                         color: AppTheme.textSecondary,
                       ),
                     ),
@@ -125,17 +202,20 @@ class _SpeedTestScreenState extends State<SpeedTestScreen> {
 
               const SizedBox(height: 35),
 
-              // Start Test Button
+              // Start / Cancel Test Button
               SizedBox(
                 width: double.infinity,
                 height: 55,
 
                 child: ElevatedButton(
-                  onPressed: () {},
-
-                  child: const Text(
-                    'Start Test',
-                    style: TextStyle(
+                  onPressed: _toggleTest,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor:
+                        _isRunning ? AppTheme.disconnected : AppTheme.primary,
+                  ),
+                  child: Text(
+                    _isRunning ? 'Cancel Test' : 'Start Test',
+                    style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                     ),
