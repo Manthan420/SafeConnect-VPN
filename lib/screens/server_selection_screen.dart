@@ -1,25 +1,65 @@
 import 'package:flutter/material.dart';
 
+import '../services/server_service.dart';
 import '../theme/app_theme.dart';
 import 'settings_screen.dart';
 import 'speed_test_screen.dart';
 
-class ServerSelectionScreen extends StatelessWidget {
+class ServerSelectionScreen extends StatefulWidget {
   final String currentCountry;
 
   const ServerSelectionScreen({super.key, required this.currentCountry});
 
-  // Our two available VPN locations
-  // todo -> dynamic
-  final List<Map<String, String>> servers = const [
-    {'country': 'Canada', 'city': 'Toronto', 'ping': '24', 'flag': '🇨🇦'},
-    {'country': 'USA', 'city': 'New York', 'ping': '38', 'flag': '🇺🇸'},
-  ];
+  @override
+  State<ServerSelectionScreen> createState() => _ServerSelectionScreenState();
+}
+
+class _ServerSelectionScreenState extends State<ServerSelectionScreen> {
+  List<Map<String, String>> _servers = const [];
+  bool _isLoading = true;
+  String? _errorMessage;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadServers();
+  }
+
+  Future<void> _loadServers() async {
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+
+    try {
+      final servers = await ServerService.fetchServers();
+      if (!mounted) return;
+      setState(() {
+        _servers = servers;
+        _isLoading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _errorMessage = 'Could not load servers. Please try again.';
+        _isLoading = false;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Select Server')),
+      appBar: AppBar(
+        title: const Text('Select Server'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh),
+            tooltip: 'Refresh servers',
+            onPressed: _isLoading ? null : _loadServers,
+          ),
+        ],
+      ),
 
       body: Padding(
         padding: const EdgeInsets.all(20),
@@ -45,89 +85,7 @@ class ServerSelectionScreen extends StatelessWidget {
             const SizedBox(height: 15),
 
             Expanded(
-              child: ListView.builder(
-                itemCount: servers.length,
-                itemBuilder: (context, index) {
-                  final server = servers[index];
-
-                  final bool isSelected = server['country'] == currentCountry;
-
-                  return Container(
-                    margin: const EdgeInsets.only(bottom: 15),
-                    decoration: BoxDecoration(
-                      color: AppTheme.card,
-                      borderRadius: BorderRadius.circular(15),
-                      border: Border.all(
-                        color: isSelected
-                            ? AppTheme.primary
-                            : Colors.transparent,
-                        width: 1.5,
-                      ),
-                    ),
-
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(15),
-                      onTap: () {
-                        Navigator.pop(context, server);
-                      },
-
-                      child: Padding(
-                        padding: const EdgeInsets.all(18),
-                        child: Row(
-                          children: [
-                            Text(
-                              server['flag']!,
-                              style: const TextStyle(fontSize: 30),
-                            ),
-
-                            const SizedBox(width: 15),
-
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    server['country']!,
-                                    style: const TextStyle(
-                                      fontSize: 17,
-                                      fontWeight: FontWeight.bold,
-                                      color: AppTheme.textPrimary,
-                                    ),
-                                  ),
-
-                                  const SizedBox(height: 5),
-
-                                  Text(
-                                    '${server['city']} · ${server['ping']} ms',
-                                    style: const TextStyle(
-                                      color: AppTheme.textSecondary,
-                                      fontSize: 13,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-
-                            if (isSelected)
-                              const Icon(
-                                Icons.check_circle,
-                                color: AppTheme.accent,
-                              )
-                            else
-                              const Text(
-                                'Select',
-                                style: TextStyle(
-                                  color: AppTheme.accent,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  );
-                },
-              ),
+              child: _buildBody(),
             ),
           ],
         ),
@@ -193,6 +151,120 @@ class ServerSelectionScreen extends StatelessWidget {
             label: 'Settings',
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildBody() {
+    if (_isLoading) {
+      return const Center(
+        child: CircularProgressIndicator(color: AppTheme.accent),
+      );
+    }
+
+    if (_errorMessage != null) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              _errorMessage!,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: AppTheme.textSecondary, fontSize: 14),
+            ),
+            const SizedBox(height: 16),
+            ElevatedButton(
+              onPressed: _loadServers,
+              child: const Text('Retry'),
+            ),
+          ],
+        ),
+      );
+    }
+
+    if (_servers.isEmpty) {
+      return const Center(
+        child: Text(
+          'No servers available.',
+          style: TextStyle(color: AppTheme.textSecondary, fontSize: 14),
+        ),
+      );
+    }
+
+    return RefreshIndicator(
+      onRefresh: _loadServers,
+      child: ListView.builder(
+        itemCount: _servers.length,
+        itemBuilder: (context, index) {
+          final server = _servers[index];
+          final bool isSelected = server['country'] == widget.currentCountry;
+
+          return Container(
+            margin: const EdgeInsets.only(bottom: 15),
+            decoration: BoxDecoration(
+              color: AppTheme.card,
+              borderRadius: BorderRadius.circular(15),
+              border: Border.all(
+                color: isSelected ? AppTheme.primary : Colors.transparent,
+                width: 1.5,
+              ),
+            ),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(15),
+              onTap: () {
+                Navigator.pop(context, server);
+              },
+              child: Padding(
+                padding: const EdgeInsets.all(18),
+                child: Row(
+                  children: [
+                    Text(
+                      server['flag']!,
+                      style: const TextStyle(fontSize: 30),
+                    ),
+                    const SizedBox(width: 15),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            server['country']!,
+                            style: const TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.bold,
+                              color: AppTheme.textPrimary,
+                            ),
+                          ),
+                          const SizedBox(height: 5),
+                          Text(
+                            '${server['city']} · ${server['ping']} ms',
+                            style: const TextStyle(
+                              color: AppTheme.textSecondary,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (isSelected)
+                      const Icon(
+                        Icons.check_circle,
+                        color: AppTheme.accent,
+                      )
+                    else
+                      const Text(
+                        'Select',
+                        style: TextStyle(
+                          color: AppTheme.accent,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
       ),
     );
   }
