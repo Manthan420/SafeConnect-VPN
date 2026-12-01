@@ -35,6 +35,8 @@ class VpnService {
   Future<bool> get hasSession async =>
       await _storage.read(key: 'token') != null;
 
+  Future<String?> get username => _storage.read(key: 'username');
+
   Future<Map<String, dynamic>> _post(
     String path,
     Map<String, String> body, {
@@ -71,11 +73,18 @@ class VpnService {
       );
     }
     await _storage.write(key: 'token', value: data['token'] as String);
+    await _storage.write(key: 'username', value: name);
   }
 
   Future<void> logout() async {
-    await disconnect();
-    await _storage.delete(key: 'token');
+    try {
+      await disconnect();
+    } catch (_) {
+      // Always clear local session even if the tunnel is already down.
+    } finally {
+      await _storage.delete(key: 'token');
+      await _storage.delete(key: 'username');
+    }
   }
 
   /// The private key never leaves the device; only the public key is sent to the API.
@@ -101,9 +110,18 @@ class VpnService {
 
     final publicKey = await _publicKey();
     final privateKey = await _storage.read(key: 'wg_private');
-    final data = await _post('/connect', {
-      'publicKey': publicKey,
-    }, token: token);
+    final Map<String, dynamic> data;
+    try {
+      data = await _post('/connect', {
+        'publicKey': publicKey,
+      }, token: token);
+    } on ApiException catch (e) {
+      if (e.unauthorized) {
+        await _storage.delete(key: 'token');
+        await _storage.delete(key: 'username');
+      }
+      rethrow;
+    }
 
     final config = (data['config'] as String).replaceFirst(
       '[Interface]',

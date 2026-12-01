@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import 'package:wireguard_flutter/wireguard_flutter.dart';
 import '../services/vpn_service.dart';
+import 'auth_screen.dart';
 import 'server_selection_screen.dart';
 import 'settings_screen.dart';
 import 'speed_test_screen.dart';
@@ -22,6 +23,8 @@ class _HomeScreenState extends State<HomeScreen> {
   final _vpn = VpnService.instance;
   StreamSubscription<VpnStage>? _stageSub;
   VpnStage stage = VpnStage.disconnected;
+  bool _isLoggedIn = false;
+  String? _username;
 
   bool get isConnected => stage == VpnStage.connected;
   bool get isBusy =>
@@ -32,9 +35,38 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
+    _refreshSession();
     _stageSub = _vpn.stages.listen((s) {
       if (mounted) setState(() => stage = s);
     });
+  }
+
+  Future<void> _refreshSession() async {
+    final loggedIn = await _vpn.hasSession;
+    final username = loggedIn ? await _vpn.username : null;
+    if (mounted) {
+      setState(() {
+        _isLoggedIn = loggedIn;
+        _username = username;
+      });
+    }
+  }
+
+  Future<bool> _openAuth() async {
+    final result = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(builder: (context) => const AuthScreen()),
+    );
+    await _refreshSession();
+    return result == true;
+  }
+
+  Future<void> _logout() async {
+    await _vpn.logout();
+    await _refreshSession();
+    if (mounted) {
+      showError('Signed out');
+    }
   }
 
   @override
@@ -52,8 +84,14 @@ class _HomeScreenState extends State<HomeScreen> {
       }
     } on ApiException catch (e) {
       if (!mounted) return;
-      // TODO: send the user to the login screen once it exists.
-      showError(e.unauthorized ? 'Please log in first' : e.message);
+      if (e.unauthorized) {
+        final signedIn = await _openAuth();
+        if (signedIn && mounted) {
+          await toggleConnection();
+        }
+        return;
+      }
+      showError(e.message);
     } catch (_) {
       showError('Could not connect. Check your network and try again.');
     }
@@ -106,6 +144,30 @@ class _HomeScreenState extends State<HomeScreen> {
             const Text('SafeConnect VPN'),
           ],
         ),
+        actions: [
+          if (_isLoggedIn)
+            TextButton.icon(
+              onPressed: _logout,
+              icon: const Icon(
+                Icons.logout,
+                size: 18,
+                color: AppTheme.disconnected,
+              ),
+              label: const Text(
+                'Sign Out',
+                style: TextStyle(color: AppTheme.disconnected),
+              ),
+            )
+          else
+            TextButton.icon(
+              onPressed: _openAuth,
+              icon: const Icon(Icons.login, size: 18, color: AppTheme.accent),
+              label: const Text(
+                'Sign In',
+                style: TextStyle(color: AppTheme.accent),
+              ),
+            ),
+        ],
       ),
 
       drawer: Drawer(
@@ -176,6 +238,28 @@ class _HomeScreenState extends State<HomeScreen> {
                     builder: (context) => const DevicesHistoryScreen(),
                   ),
                 );
+              },
+            ),
+            const Divider(),
+            ListTile(
+              leading: Icon(_isLoggedIn ? Icons.logout : Icons.login),
+              title: Text(_isLoggedIn ? 'Sign Out' : 'Sign In / Register'),
+              subtitle: _isLoggedIn && _username != null && _username!.isNotEmpty
+                  ? Text(
+                      'Signed in as $_username',
+                      style: const TextStyle(
+                        color: AppTheme.textSecondary,
+                        fontSize: 12,
+                      ),
+                    )
+                  : null,
+              onTap: () {
+                Navigator.pop(context);
+                if (_isLoggedIn) {
+                  _logout();
+                } else {
+                  _openAuth();
+                }
               },
             ),
           ],

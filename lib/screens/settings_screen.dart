@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import '../services/vpn_service.dart';
 import '../theme/app_theme.dart';
+import 'auth_screen.dart';
 import 'speed_test_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -15,11 +17,49 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
+  final _vpn = VpnService.instance;
   String selectedProtocol = 'WireGuard';
   String selectedLanguage = 'English';
 
   bool autoConnect = false;
   bool killSwitch = false;
+  bool _isLoggedIn = false;
+  String? _username;
+
+  @override
+  void initState() {
+    super.initState();
+    _refreshSession();
+  }
+
+  Future<void> _refreshSession() async {
+    final loggedIn = await _vpn.hasSession;
+    final username = loggedIn ? await _vpn.username : null;
+    if (mounted) {
+      setState(() {
+        _isLoggedIn = loggedIn;
+        _username = username;
+      });
+    }
+  }
+
+  Future<void> _handleAuthTap() async {
+    if (_isLoggedIn) {
+      await _vpn.logout();
+      await _refreshSession();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Signed out')),
+        );
+      }
+    } else {
+      await Navigator.push<bool>(
+        context,
+        MaterialPageRoute(builder: (context) => const AuthScreen()),
+      );
+      await _refreshSession();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -36,6 +76,47 @@ class _SettingsScreenState extends State<SettingsScreen> {
             style: TextStyle(
               color: AppTheme.textSecondary,
               fontSize: 14,
+            ),
+          ),
+
+          const SizedBox(height: 25),
+
+          sectionTitle('ACCOUNT'),
+
+          const SizedBox(height: 12),
+
+          Container(
+            decoration: BoxDecoration(
+              color: AppTheme.card,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: ListTile(
+              leading: Icon(
+                _isLoggedIn ? Icons.logout : Icons.login,
+                color: _isLoggedIn ? AppTheme.disconnected : AppTheme.accent,
+              ),
+              title: Text(
+                _isLoggedIn ? 'Sign Out' : 'Sign In / Register',
+                style: TextStyle(
+                  color: _isLoggedIn
+                      ? AppTheme.disconnected
+                      : AppTheme.textPrimary,
+                ),
+              ),
+              subtitle: _isLoggedIn && _username != null && _username!.isNotEmpty
+                  ? Text(
+                      'Signed in as $_username',
+                      style: const TextStyle(
+                        color: AppTheme.textSecondary,
+                        fontSize: 12,
+                      ),
+                    )
+                  : null,
+              trailing: const Icon(
+                Icons.chevron_right,
+                color: AppTheme.textSecondary,
+              ),
+              onTap: _handleAuthTap,
             ),
           ),
 
