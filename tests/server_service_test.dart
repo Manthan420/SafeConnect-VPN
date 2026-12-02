@@ -17,16 +17,20 @@ void main() {
               {
                 'id': 1,
                 'country': 'Canada',
-                'city': 'Toronto',
+                'city': 'Toronto (vpn1)',
                 'flag': '🇨🇦',
                 'ping': 24,
+                'endpoint': '20.104.103.148:51820',
+                'apiUrl': 'http://20.104.103.148:3000',
               },
               {
                 'id': 2,
-                'country': 'USA',
-                'city': 'New York',
-                'flag': '🇺🇸',
-                'ping': '38',
+                'country': 'Canada',
+                'city': 'Toronto (vpn2)',
+                'flag': '🇨🇦',
+                'ping': '24',
+                'endpoint': '20.220.221.105:51820',
+                'apiUrl': 'http://20.220.221.105:3000',
               },
             ],
           }),
@@ -42,15 +46,19 @@ void main() {
       expect(servers, hasLength(2));
       expect(servers[0], {
         'country': 'Canada',
-        'city': 'Toronto',
+        'city': 'Toronto (vpn1)',
         'ping': '24',
         'flag': '🇨🇦',
+        'endpoint': '20.104.103.148:51820',
+        'apiUrl': 'http://20.104.103.148:3000',
       });
       expect(servers[1], {
-        'country': 'USA',
-        'city': 'New York',
-        'ping': '38',
-        'flag': '🇺🇸',
+        'country': 'Canada',
+        'city': 'Toronto (vpn2)',
+        'ping': '24',
+        'flag': '🇨🇦',
+        'endpoint': '20.220.221.105:51820',
+        'apiUrl': 'http://20.220.221.105:3000',
       });
     });
 
@@ -69,7 +77,14 @@ void main() {
       final servers = await ServerService.fetchServers(client: client);
 
       expect(servers, [
-        {'country': '', 'city': '', 'ping': '0', 'flag': ''},
+        {
+          'country': '',
+          'city': '',
+          'ping': '0',
+          'flag': '',
+          'endpoint': '',
+          'apiUrl': '',
+        },
       ]);
     });
 

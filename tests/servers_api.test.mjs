@@ -42,8 +42,24 @@ describe("SafeConnect Servers API", () => {
   it("GET /servers returns active servers with ping formatted as string", async () => {
     const queryMock = mock.method(pg.Pool.prototype, "query", async () => ({
       rows: [
-        { id: 1, country: "Canada", city: "Toronto", flag: "🇨🇦", ping_ms: 24 },
-        { id: 2, country: "USA", city: "New York", flag: "🇺🇸", ping_ms: 38 },
+        {
+          id: 1,
+          country: "Canada",
+          city: "Toronto (vpn1)",
+          flag: "🇨🇦",
+          ping_ms: 24,
+          endpoint: "20.104.103.148:51820",
+          api_url: "http://20.104.103.148:3000",
+        },
+        {
+          id: 2,
+          country: "Canada",
+          city: "Toronto (vpn2)",
+          flag: "🇨🇦",
+          ping_ms: 24,
+          endpoint: "20.220.221.105:51820",
+          api_url: "http://20.220.221.105:3000",
+        },
       ],
     }));
 
@@ -53,8 +69,24 @@ describe("SafeConnect Servers API", () => {
     const body = await res.json();
     assert.deepEqual(body, {
       servers: [
-        { id: 1, country: "Canada", city: "Toronto", flag: "🇨🇦", ping: "24" },
-        { id: 2, country: "USA", city: "New York", flag: "🇺🇸", ping: "38" },
+        {
+          id: 1,
+          country: "Canada",
+          city: "Toronto (vpn1)",
+          flag: "🇨🇦",
+          ping: "24",
+          endpoint: "20.104.103.148:51820",
+          apiUrl: "http://20.104.103.148:3000",
+        },
+        {
+          id: 2,
+          country: "Canada",
+          city: "Toronto (vpn2)",
+          flag: "🇨🇦",
+          ping: "24",
+          endpoint: "20.220.221.105:51820",
+          apiUrl: "http://20.220.221.105:3000",
+        },
       ],
     });
     assert.equal(queryMock.mock.callCount(), 1);

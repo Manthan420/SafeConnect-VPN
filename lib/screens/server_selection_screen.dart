@@ -7,8 +7,13 @@ import 'speed_test_screen.dart';
 
 class ServerSelectionScreen extends StatefulWidget {
   final String currentCountry;
+  final String? currentCity;
 
-  const ServerSelectionScreen({super.key, required this.currentCountry});
+  const ServerSelectionScreen({
+    super.key,
+    required this.currentCountry,
+    this.currentCity,
+  });
 
   @override
   State<ServerSelectionScreen> createState() => _ServerSelectionScreenState();
@@ -197,7 +202,9 @@ class _ServerSelectionScreenState extends State<ServerSelectionScreen> {
         itemCount: _servers.length,
         itemBuilder: (context, index) {
           final server = _servers[index];
-          final bool isSelected = server['country'] == widget.currentCountry;
+          final bool isSelected = server['country'] == widget.currentCountry &&
+              (widget.currentCity == null ||
+                  server['city'] == widget.currentCity);
 
           return Container(
             margin: const EdgeInsets.only(bottom: 15),

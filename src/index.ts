@@ -23,8 +23,10 @@ app.get("/servers", async (c) => {
       city: string;
       flag: string;
       ping_ms: number;
+      endpoint: string | null;
+      api_url: string | null;
     }>(
-      `SELECT id, country, city, flag, ping_ms
+      `SELECT id, country, city, flag, ping_ms, endpoint, api_url
        FROM servers
        WHERE is_active = true
        ORDER BY id ASC`
@@ -36,6 +38,8 @@ app.get("/servers", async (c) => {
       city: row.city,
       flag: row.flag,
       ping: String(row.ping_ms),
+      endpoint: row.endpoint ?? "",
+      apiUrl: row.api_url ?? "",
     }));
 
     return c.json({ servers });

@@ -36,6 +36,8 @@ class ServerService {
           'city': (map['city'] ?? '').toString(),
           'ping': (map['ping'] ?? '0').toString(),
           'flag': (map['flag'] ?? '').toString(),
+          'endpoint': (map['endpoint'] ?? '').toString(),
+          'apiUrl': (map['apiUrl'] ?? '').toString(),
         };
       }).toList();
     } finally {

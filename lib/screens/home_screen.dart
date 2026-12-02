@@ -103,30 +103,41 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   String selectedCountry = 'Canada';
-  String selectedCity = 'Toronto';
+  String selectedCity = 'Toronto (vpn1)';
   String selectedPing = '24';
   String selectedFlag = '🇨🇦';
 
   Future<void> openServerSelection() async {
-
-    final selectedServer =
-    await Navigator.push<Map<String, String>>(
+    final selectedServer = await Navigator.push<Map<String, String>>(
       context,
-
       MaterialPageRoute(
         builder: (context) => ServerSelectionScreen(
           currentCountry: selectedCountry,
+          currentCity: selectedCity,
         ),
       ),
     );
 
     if (selectedServer != null) {
-      setState(() {
-        selectedCountry = selectedServer['country']!;
-        selectedCity = selectedServer['city']!;
-        selectedPing = selectedServer['ping']!;
-        selectedFlag = selectedServer['flag']!;
-      });
+      final newEndpoint = selectedServer['endpoint'] ?? '';
+      final changed = selectedServer['city'] != selectedCity ||
+          (newEndpoint.isNotEmpty && newEndpoint != _vpn.currentWgEndpoint);
+      if (changed && isConnected) {
+        await _vpn.disconnect();
+      }
+      _vpn.setServer(
+        apiUrl: selectedServer['apiUrl'],
+        endpoint: selectedServer['endpoint'],
+      );
+      if (mounted) {
+        setState(() {
+          selectedCountry = selectedServer['country']!;
+          selectedCity = selectedServer['city']!;
+          selectedPing = selectedServer['ping']!;
+          selectedFlag = selectedServer['flag']!;
+        });
+      }
+      await _refreshSession();
     }
   }
 

@@ -5,9 +5,8 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:wireguard_flutter/wireguard_flutter.dart';
 
-// ill push theme on live env ! i know ! but its just a test , and ill change those stuff , for future
-const _apiBase = 'http://20.104.103.148:3000';
-const _wgEndpoint = '20.104.103.148:51820';
+const _defaultApiBase = 'http://20.104.103.148:3000';
+const _defaultWgEndpoint = '20.104.103.148:51820';
 const _tunnelName = 'wg0';
 
 class ApiException implements Exception {
@@ -29,13 +28,31 @@ class VpnService {
   static const _storage = FlutterSecureStorage();
   final _wg = WireGuardFlutter.instance;
   bool _initialized = false;
+  String _apiBase = _defaultApiBase;
+  String _wgEndpoint = _defaultWgEndpoint;
+
+  String get currentApiBase => _apiBase;
+  String get currentWgEndpoint => _wgEndpoint;
+
+  void setServer({String? apiUrl, String? endpoint}) {
+    _apiBase = (apiUrl != null && apiUrl.isNotEmpty) ? apiUrl : _defaultApiBase;
+    _wgEndpoint =
+        (endpoint != null && endpoint.isNotEmpty) ? endpoint : _defaultWgEndpoint;
+  }
+
+  String get _tokenKey =>
+      _apiBase == _defaultApiBase ? 'token' : 'token_${Uri.encodeComponent(_apiBase)}';
+
+  String get _usernameKey => _apiBase == _defaultApiBase
+      ? 'username'
+      : 'username_${Uri.encodeComponent(_apiBase)}';
 
   Stream<VpnStage> get stages => _wg.vpnStageSnapshot;
 
   Future<bool> get hasSession async =>
-      await _storage.read(key: 'token') != null;
+      await _storage.read(key: _tokenKey) != null;
 
-  Future<String?> get username => _storage.read(key: 'username');
+  Future<String?> get username => _storage.read(key: _usernameKey);
 
   Future<Map<String, dynamic>> _post(
     String path,
@@ -72,8 +89,8 @@ class VpnService {
         403,
       );
     }
-    await _storage.write(key: 'token', value: data['token'] as String);
-    await _storage.write(key: 'username', value: name);
+    await _storage.write(key: _tokenKey, value: data['token'] as String);
+    await _storage.write(key: _usernameKey, value: name);
   }
 
   Future<void> logout() async {
@@ -82,8 +99,8 @@ class VpnService {
     } catch (_) {
       // Always clear local session even if the tunnel is already down.
     } finally {
-      await _storage.delete(key: 'token');
-      await _storage.delete(key: 'username');
+      await _storage.delete(key: _tokenKey);
+      await _storage.delete(key: _usernameKey);
     }
   }
 
@@ -105,7 +122,7 @@ class VpnService {
   }
 
   Future<void> connect() async {
-    final token = await _storage.read(key: 'token');
+    final token = await _storage.read(key: _tokenKey);
     if (token == null) throw ApiException('Not logged in', 401);
 
     final publicKey = await _publicKey();
@@ -117,8 +134,8 @@ class VpnService {
       }, token: token);
     } on ApiException catch (e) {
       if (e.unauthorized) {
-        await _storage.delete(key: 'token');
-        await _storage.delete(key: 'username');
+        await _storage.delete(key: _tokenKey);
+        await _storage.delete(key: _usernameKey);
       }
       rethrow;
     }

@@ -15,7 +15,7 @@ void main() {
       expect(find.text('Not Connected'), findsOneWidget);
       expect(find.text('Connect'), findsOneWidget);
       expect(find.text('Canada'), findsOneWidget);
-      expect(find.text('Toronto · 24 ms'), findsOneWidget);
+      expect(find.text('Toronto (vpn1) · 24 ms'), findsOneWidget);
       expect(find.byType(BottomNavigationBar), findsOneWidget);
     });
 
