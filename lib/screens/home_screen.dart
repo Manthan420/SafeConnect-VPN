@@ -9,7 +9,6 @@ import 'server_selection_screen.dart';
 import 'settings_screen.dart';
 import 'speed_test_screen.dart';
 import 'connection_details_screen.dart';
-import 'devices_history_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -233,20 +232,6 @@ class _HomeScreenState extends State<HomeScreen> {
                       currentPing: selectedPing,
                       isConnected: isConnected,
                     ),
-                  ),
-                );
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.devices_outlined),
-              title: const Text('Devices & History'),
-              onTap: () {
-                Navigator.pop(context);
-
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const DevicesHistoryScreen(),
                   ),
                 );
               },
