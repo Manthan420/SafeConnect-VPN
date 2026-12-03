@@ -16,7 +16,8 @@ class ServerSelectionScreen extends StatefulWidget {
   });
 
   @override
-  State<ServerSelectionScreen> createState() => _ServerSelectionScreenState();
+  State<ServerSelectionScreen> createState() =>
+      _ServerSelectionScreenState();
 }
 
 class _ServerSelectionScreenState extends State<ServerSelectionScreen> {
@@ -73,7 +74,10 @@ class _ServerSelectionScreenState extends State<ServerSelectionScreen> {
           children: [
             const Text(
               'Choose a location for your connection.',
-              style: TextStyle(color: AppTheme.textSecondary, fontSize: 14),
+              style: TextStyle(
+                color: AppTheme.textSecondary,
+                fontSize: 14,
+              ),
             ),
 
             const SizedBox(height: 25),
@@ -150,7 +154,10 @@ class _ServerSelectionScreenState extends State<ServerSelectionScreen> {
             icon: Icon(Icons.dns_outlined),
             label: 'Servers',
           ),
-          BottomNavigationBarItem(icon: Icon(Icons.speed), label: 'Speed Test'),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.speed),
+            label: 'Speed Test',
+          ),
           BottomNavigationBarItem(
             icon: Icon(Icons.settings_outlined),
             label: 'Settings',
@@ -163,7 +170,9 @@ class _ServerSelectionScreenState extends State<ServerSelectionScreen> {
   Widget _buildBody() {
     if (_isLoading) {
       return const Center(
-        child: CircularProgressIndicator(color: AppTheme.accent),
+        child: CircularProgressIndicator(
+          color: AppTheme.accent,
+        ),
       );
     }
 
@@ -175,7 +184,10 @@ class _ServerSelectionScreenState extends State<ServerSelectionScreen> {
             Text(
               _errorMessage!,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppTheme.textSecondary, fontSize: 14),
+              style: const TextStyle(
+                color: AppTheme.textSecondary,
+                fontSize: 14,
+              ),
             ),
             const SizedBox(height: 16),
             ElevatedButton(
@@ -191,7 +203,10 @@ class _ServerSelectionScreenState extends State<ServerSelectionScreen> {
       return const Center(
         child: Text(
           'No servers available.',
-          style: TextStyle(color: AppTheme.textSecondary, fontSize: 14),
+          style: TextStyle(
+            color: AppTheme.textSecondary,
+            fontSize: 14,
+          ),
         ),
       );
     }
@@ -202,9 +217,10 @@ class _ServerSelectionScreenState extends State<ServerSelectionScreen> {
         itemCount: _servers.length,
         itemBuilder: (context, index) {
           final server = _servers[index];
-          final bool isSelected = server['country'] == widget.currentCountry &&
-              (widget.currentCity == null ||
-                  server['city'] == widget.currentCity);
+          final bool isSelected =
+              server['country'] == widget.currentCountry &&
+                  (widget.currentCity == null ||
+                      server['city'] == widget.currentCity);
 
           return Container(
             margin: const EdgeInsets.only(bottom: 15),
@@ -212,7 +228,9 @@ class _ServerSelectionScreenState extends State<ServerSelectionScreen> {
               color: AppTheme.card,
               borderRadius: BorderRadius.circular(15),
               border: Border.all(
-                color: isSelected ? AppTheme.primary : Colors.transparent,
+                color: isSelected
+                    ? AppTheme.primary
+                    : Colors.transparent,
                 width: 1.5,
               ),
             ),
@@ -244,7 +262,7 @@ class _ServerSelectionScreenState extends State<ServerSelectionScreen> {
                           ),
                           const SizedBox(height: 5),
                           Text(
-                            '${server['city']} · ${server['ping']} ms',
+                            server['city']!,
                             style: const TextStyle(
                               color: AppTheme.textSecondary,
                               fontSize: 13,
