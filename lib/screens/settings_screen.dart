@@ -20,7 +20,6 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   final _vpn = VpnService.instance;
-  String selectedProtocol = 'WireGuard';
 
   bool killSwitch = false;
   bool _isLoggedIn = false;
@@ -164,23 +163,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ),
 
-                DropdownButton<String>(
-                  value: selectedProtocol,
-                  dropdownColor: AppTheme.card,
-                  underline: const SizedBox(),
-                  items: const [
-                    DropdownMenuItem(
-                      value: 'WireGuard',
-                      child: Text('WireGuard'),
-                    ),
-                  ],
-                  onChanged: (value) {
-                    if (value != null) {
-                      setState(() {
-                        selectedProtocol = value;
-                      });
-                    }
-                  },
+                const Text(
+                  'WireGuard',
+                  style: TextStyle(
+                    color: AppTheme.textPrimary,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ],
             ),
