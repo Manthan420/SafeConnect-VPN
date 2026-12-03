@@ -1,8 +1,10 @@
+
 import 'package:flutter/material.dart';
 import '../services/vpn_service.dart';
 import '../theme/app_theme.dart';
 import 'auth_screen.dart';
 import 'speed_test_screen.dart';
+import 'faq_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
   final VoidCallback onServersTap;
@@ -33,6 +35,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _refreshSession() async {
     final loggedIn = await _vpn.hasSession;
     final username = loggedIn ? await _vpn.username : null;
+
     if (mounted) {
       setState(() {
         _isLoggedIn = loggedIn;
@@ -45,6 +48,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (_isLoggedIn) {
       await _vpn.logout();
       await _refreshSession();
+
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Signed out')),
@@ -53,8 +57,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
     } else {
       await Navigator.push<bool>(
         context,
-        MaterialPageRoute(builder: (context) => const AuthScreen()),
+        MaterialPageRoute(
+          builder: (context) => const AuthScreen(),
+        ),
       );
+
       await _refreshSession();
     }
   }
@@ -176,6 +183,48 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   },
                 ),
               ],
+            ),
+          ),
+
+          const SizedBox(height: 25),
+
+          // Support / FAQ
+          sectionTitle('SUPPORT'),
+
+          const SizedBox(height: 12),
+
+          Container(
+            decoration: BoxDecoration(
+              color: AppTheme.card,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: ListTile(
+              leading: const Icon(
+                Icons.help_outline,
+                color: AppTheme.accent,
+              ),
+              title: const Text(
+                'Frequently Asked Questions',
+              ),
+              subtitle: const Text(
+                'Find answers to common questions',
+                style: TextStyle(
+                  color: AppTheme.textSecondary,
+                  fontSize: 12,
+                ),
+              ),
+              trailing: const Icon(
+                Icons.chevron_right,
+                color: AppTheme.textSecondary,
+              ),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const FaqScreen(),
+                  ),
+                );
+              },
             ),
           ),
 
