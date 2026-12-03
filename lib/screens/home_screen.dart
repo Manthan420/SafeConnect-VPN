@@ -1,3 +1,4 @@
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -18,23 +19,26 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-
   final _vpn = VpnService.instance;
+
   StreamSubscription<VpnStage>? _stageSub;
   VpnStage stage = VpnStage.disconnected;
+
   bool _isLoggedIn = false;
   String? _username;
 
   bool get isConnected => stage == VpnStage.connected;
+
   bool get isBusy =>
       stage == VpnStage.connecting ||
-      stage == VpnStage.preparing ||
-      stage == VpnStage.disconnecting;
+          stage == VpnStage.preparing ||
+          stage == VpnStage.disconnecting;
 
   @override
   void initState() {
     super.initState();
     _refreshSession();
+
     _stageSub = _vpn.stages.listen((s) {
       if (mounted) setState(() => stage = s);
     });
@@ -43,6 +47,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _refreshSession() async {
     final loggedIn = await _vpn.hasSession;
     final username = loggedIn ? await _vpn.username : null;
+
     if (mounted) {
       setState(() {
         _isLoggedIn = loggedIn;
@@ -56,6 +61,7 @@ class _HomeScreenState extends State<HomeScreen> {
       context,
       MaterialPageRoute(builder: (context) => const AuthScreen()),
     );
+
     await _refreshSession();
     return result == true;
   }
@@ -63,6 +69,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _logout() async {
     await _vpn.logout();
     await _refreshSession();
+
     if (mounted) {
       showError('Signed out');
     }
@@ -83,13 +90,17 @@ class _HomeScreenState extends State<HomeScreen> {
       }
     } on ApiException catch (e) {
       if (!mounted) return;
+
       if (e.unauthorized) {
         final signedIn = await _openAuth();
+
         if (signedIn && mounted) {
           await toggleConnection();
         }
+
         return;
       }
+
       showError(e.message);
     } catch (_) {
       showError('Could not connect. Check your network and try again.');
@@ -98,7 +109,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void showError(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
   }
 
   String selectedCountry = 'Canada';
@@ -119,15 +133,20 @@ class _HomeScreenState extends State<HomeScreen> {
 
     if (selectedServer != null) {
       final newEndpoint = selectedServer['endpoint'] ?? '';
+
       final changed = selectedServer['city'] != selectedCity ||
-          (newEndpoint.isNotEmpty && newEndpoint != _vpn.currentWgEndpoint);
+          (newEndpoint.isNotEmpty &&
+              newEndpoint != _vpn.currentWgEndpoint);
+
       if (changed && isConnected) {
         await _vpn.disconnect();
       }
+
       _vpn.setServer(
         apiUrl: selectedServer['apiUrl'],
         endpoint: selectedServer['endpoint'],
       );
+
       if (mounted) {
         setState(() {
           selectedCountry = selectedServer['country']!;
@@ -136,6 +155,7 @@ class _HomeScreenState extends State<HomeScreen> {
           selectedFlag = selectedServer['flag']!;
         });
       }
+
       await _refreshSession();
     }
   }
@@ -171,7 +191,11 @@ class _HomeScreenState extends State<HomeScreen> {
           else
             TextButton.icon(
               onPressed: _openAuth,
-              icon: const Icon(Icons.login, size: 18, color: AppTheme.accent),
+              icon: const Icon(
+                Icons.login,
+                size: 18,
+                color: AppTheme.accent,
+              ),
               label: const Text(
                 'Sign In',
                 style: TextStyle(color: AppTheme.accent),
@@ -236,21 +260,28 @@ class _HomeScreenState extends State<HomeScreen> {
                 );
               },
             ),
+
             const Divider(),
+
             ListTile(
               leading: Icon(_isLoggedIn ? Icons.logout : Icons.login),
-              title: Text(_isLoggedIn ? 'Sign Out' : 'Sign In / Register'),
-              subtitle: _isLoggedIn && _username != null && _username!.isNotEmpty
+              title: Text(
+                _isLoggedIn ? 'Sign Out' : 'Sign In / Register',
+              ),
+              subtitle: _isLoggedIn &&
+                  _username != null &&
+                  _username!.isNotEmpty
                   ? Text(
-                      'Signed in as $_username',
-                      style: const TextStyle(
-                        color: AppTheme.textSecondary,
-                        fontSize: 12,
-                      ),
-                    )
+                'Signed in as $_username',
+                style: const TextStyle(
+                  color: AppTheme.textSecondary,
+                  fontSize: 12,
+                ),
+              )
                   : null,
               onTap: () {
                 Navigator.pop(context);
+
                 if (_isLoggedIn) {
                   _logout();
                 } else {
@@ -265,11 +296,9 @@ class _HomeScreenState extends State<HomeScreen> {
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
-
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-
               // Connection status
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -286,8 +315,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     isConnected
                         ? 'Connected'
                         : isBusy
-                            ? 'Connecting...'
-                            : 'Not Connected',
+                        ? 'Connecting...'
+                        : 'Not Connected',
                     style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w600,
@@ -317,7 +346,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   height: 180,
                   child: ElevatedButton(
                     onPressed: isBusy ? null : toggleConnection,
-
                     style: ElevatedButton.styleFrom(
                       backgroundColor: isConnected
                           ? AppTheme.disconnected
@@ -326,7 +354,6 @@ class _HomeScreenState extends State<HomeScreen> {
                       minimumSize: const Size(180, 180),
                       padding: EdgeInsets.zero,
                     ),
-
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -359,18 +386,16 @@ class _HomeScreenState extends State<HomeScreen> {
                   color: AppTheme.card,
                   borderRadius: BorderRadius.circular(16),
                 ),
-
                 child: InkWell(
                   onTap: () {
                     openServerSelection();
                   },
-
                   child: Row(
                     children: [
                       Text(
-                      selectedFlag,
-                      style: const TextStyle(fontSize: 32),
-                    ),
+                        selectedFlag,
+                        style: const TextStyle(fontSize: 32),
+                      ),
 
                       const SizedBox(width: 15),
 
@@ -395,8 +420,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
+
                             Text(
-                              '$selectedCity · $selectedPing ms',
+                              selectedCity,
                               style: const TextStyle(
                                 color: AppTheme.textSecondary,
                                 fontSize: 13,
@@ -413,44 +439,6 @@ class _HomeScreenState extends State<HomeScreen> {
                     ],
                   ),
                 ),
-              ),
-
-              const SizedBox(height: 18),
-
-              // Connection information
-              Row(
-                children: [
-                  Expanded(
-                    child: buildInfoCard(
-                      'Download',
-                      '0.0',
-                      'Mbps',
-                      Icons.download,
-                    ),
-                  ),
-
-                  const SizedBox(width: 10),
-
-                  Expanded(
-                    child: buildInfoCard(
-                      'Upload',
-                      '0.0',
-                      'Mbps',
-                      Icons.upload,
-                    ),
-                  ),
-
-                  const SizedBox(width: 10),
-
-                  Expanded(
-                    child: buildInfoCard(
-                      'Ping',
-                      '--',
-                      'ms',
-                      Icons.network_check,
-                    ),
-                  ),
-                ],
               ),
 
               const SizedBox(height: 25),
@@ -517,61 +505,6 @@ class _HomeScreenState extends State<HomeScreen> {
           BottomNavigationBarItem(
             icon: Icon(Icons.settings_outlined),
             label: 'Settings',
-          ),
-        ],
-      ),
-    );
-  }
-
-  // Reusable information card
-  Widget buildInfoCard(
-      String title,
-      String value,
-      String unit,
-      IconData icon,
-      ) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppTheme.card,
-        borderRadius: BorderRadius.circular(14),
-      ),
-
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(
-            icon,
-            size: 18,
-            color: AppTheme.accent,
-          ),
-
-          const SizedBox(height: 10),
-
-          Text(
-            title,
-            style: const TextStyle(
-              color: AppTheme.textSecondary,
-              fontSize: 12,
-            ),
-          ),
-
-          const SizedBox(height: 5),
-
-          Text(
-            value,
-            style: const TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-
-          Text(
-            unit,
-            style: const TextStyle(
-              color: AppTheme.textSecondary,
-              fontSize: 11,
-            ),
           ),
         ],
       ),
