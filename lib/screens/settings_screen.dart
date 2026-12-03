@@ -19,9 +19,7 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   final _vpn = VpnService.instance;
   String selectedProtocol = 'WireGuard';
-  String selectedLanguage = 'English';
 
-  bool autoConnect = false;
   bool killSwitch = false;
   bool _isLoggedIn = false;
   String? _username;
@@ -93,7 +91,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: ListTile(
               leading: Icon(
                 _isLoggedIn ? Icons.logout : Icons.login,
-                color: _isLoggedIn ? AppTheme.disconnected : AppTheme.accent,
+                color: _isLoggedIn
+                    ? AppTheme.disconnected
+                    : AppTheme.accent,
               ),
               title: Text(
                 _isLoggedIn ? 'Sign Out' : 'Sign In / Register',
@@ -103,14 +103,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       : AppTheme.textPrimary,
                 ),
               ),
-              subtitle: _isLoggedIn && _username != null && _username!.isNotEmpty
+              subtitle: _isLoggedIn &&
+                  _username != null &&
+                  _username!.isNotEmpty
                   ? Text(
-                      'Signed in as $_username',
-                      style: const TextStyle(
-                        color: AppTheme.textSecondary,
-                        fontSize: 12,
-                      ),
-                    )
+                'Signed in as $_username',
+                style: const TextStyle(
+                  color: AppTheme.textSecondary,
+                  fontSize: 12,
+                ),
+              )
                   : null,
               trailing: const Icon(
                 Icons.chevron_right,
@@ -177,96 +179,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
 
-          const SizedBox(height: 12),
-
-          // Auto Connect
-          Container(
-            decoration: BoxDecoration(
-              color: AppTheme.card,
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: SwitchListTile(
-              secondary: const Icon(
-                Icons.power_settings_new,
-                color: AppTheme.accent,
-              ),
-              title: const Text('Auto Connect'),
-              subtitle: const Text(
-                'Connect when the app opens',
-                style: TextStyle(
-                  color: AppTheme.textSecondary,
-                  fontSize: 12,
-                ),
-              ),
-              value: autoConnect,
-              activeThumbColor: AppTheme.primary,
-              onChanged: (value) {
-                setState(() {
-                  autoConnect = value;
-                });
-              },
-            ),
-          ),
-
-          const SizedBox(height: 12),
-
-
           const SizedBox(height: 25),
-
-          sectionTitle('APP PREFERENCES'),
-
-          const SizedBox(height: 12),
-
-          // Language
-          Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 12,
-            ),
-            decoration: BoxDecoration(
-              color: AppTheme.card,
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Row(
-              children: [
-                const Icon(
-                  Icons.language,
-                  color: AppTheme.accent,
-                ),
-
-                const SizedBox(width: 15),
-
-                const Expanded(
-                  child: Text('Language'),
-                ),
-
-                DropdownButton<String>(
-                  value: selectedLanguage,
-                  dropdownColor: AppTheme.card,
-                  underline: const SizedBox(),
-                  items: const [
-                    DropdownMenuItem(
-                      value: 'English',
-                      child: Text('English'),
-                    ),
-                    DropdownMenuItem(
-                      value: 'French',
-                      child: Text('French'),
-                    ),
-                  ],
-                  onChanged: (value) {
-                    if (value != null) {
-                      setState(() {
-                        selectedLanguage = value;
-                      });
-                    }
-                  },
-                ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 12),
 
           // About application
           Container(
