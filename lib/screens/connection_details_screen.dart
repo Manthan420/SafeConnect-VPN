@@ -1,27 +1,61 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:wireguard_flutter/wireguard_flutter.dart';
+import '../services/vpn_service.dart';
 import '../theme/app_theme.dart';
-import 'server_selection_screen.dart';
 import 'speed_test_screen.dart';
 import 'settings_screen.dart';
 
-class ConnectionDetailsScreen extends StatelessWidget {
+class ConnectionDetailsScreen extends StatefulWidget {
   final String currentCountry;
   final String currentCity;
-  final String currentPing;
-  final bool isConnected;
+  final String currentFlag;
+  final VoidCallback onServersTap;
 
   const ConnectionDetailsScreen({
     super.key,
-    this.currentCountry = 'Canada',
-    this.currentCity = 'Toronto',
-    this.currentPing = '24',
-    this.isConnected = false,
+    required this.currentCountry,
+    required this.currentCity,
+    required this.currentFlag,
+    required this.onServersTap,
   });
 
   @override
+  State<ConnectionDetailsScreen> createState() =>
+      _ConnectionDetailsScreenState();
+}
+
+class _ConnectionDetailsScreenState extends State<ConnectionDetailsScreen> {
+  final _vpn = VpnService.instance;
+  late final Timer _ticker;
+
+  @override
+  void initState() {
+    super.initState();
+    // Refreshes both the status and the running duration.
+    _ticker = Timer.periodic(
+      const Duration(seconds: 1),
+      (_) => setState(() {}),
+    );
+  }
+
+  @override
+  void dispose() {
+    _ticker.cancel();
+    super.dispose();
+  }
+
+  String _duration(DateTime since) {
+    final d = DateTime.now().difference(since);
+    String two(int n) => n.toString().padLeft(2, '0');
+    return '${two(d.inHours)}:${two(d.inMinutes % 60)}:${two(d.inSeconds % 60)}';
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final String flag =
-    currentCountry == 'Canada' ? '🇨🇦' : '🇺🇸';
+    final isConnected = _vpn.stage.value == VpnStage.connected;
+    final since = _vpn.connectedSince;
 
     return Scaffold(
       appBar: AppBar(
@@ -101,14 +135,14 @@ class ConnectionDetailsScreen extends StatelessWidget {
 
                     buildDetailRow(
                       'Location',
-                      '$flag $currentCity, $currentCountry',
+                      '${widget.currentFlag} ${widget.currentCity}, ${widget.currentCountry}',
                     ),
 
                     const Divider(height: 25),
 
                     buildDetailRow(
                       'Server Name',
-                      'SafeConnect $currentCountry',
+                      'SafeConnect ${widget.currentCountry}',
                     ),
 
                     const Divider(height: 25),
@@ -116,13 +150,6 @@ class ConnectionDetailsScreen extends StatelessWidget {
                     buildDetailRow(
                       'VPN Protocol',
                       'WireGuard',
-                    ),
-
-                    const Divider(height: 25),
-
-                    buildDetailRow(
-                      'Server Ping',
-                      '$currentPing ms',
                     ),
                   ],
                 ),
@@ -147,28 +174,14 @@ class ConnectionDetailsScreen extends StatelessWidget {
 
                     buildDetailRow(
                       'Connection Duration',
-                      '--',
+                      isConnected && since != null ? _duration(since) : '--',
                     ),
 
                     const Divider(height: 25),
 
                     buildDetailRow(
                       'VPN IP Address',
-                      '--',
-                    ),
-
-                    const Divider(height: 25),
-
-                    buildDetailRow(
-                      'Data Downloaded',
-                      '--',
-                    ),
-
-                    const Divider(height: 25),
-
-                    buildDetailRow(
-                      'Data Uploaded',
-                      '--',
+                      isConnected ? _vpn.tunnelIp ?? '--' : '--',
                     ),
                   ],
                 ),
@@ -196,15 +209,7 @@ class ConnectionDetailsScreen extends StatelessWidget {
                   (route) => route.isFirst,
             );
           } else if (index == 1) {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) =>
-                    ServerSelectionScreen(
-                      currentCountry: currentCountry,
-                    ),
-              ),
-            );
+            widget.onServersTap();
           } else if (index == 2) {
             Navigator.push(
               context,
@@ -217,20 +222,8 @@ class ConnectionDetailsScreen extends StatelessWidget {
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (settingsContext) =>
-                    SettingsScreen(
-                      onServersTap: () {
-                        Navigator.push(
-                          settingsContext,
-                          MaterialPageRoute(
-                            builder: (context) =>
-                                ServerSelectionScreen(
-                                  currentCountry: currentCountry,
-                                ),
-                          ),
-                        );
-                      },
-                    ),
+                builder: (context) =>
+                    SettingsScreen(onServersTap: widget.onServersTap),
               ),
             );
           }

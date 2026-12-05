@@ -1,6 +1,4 @@
 
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import 'package:wireguard_flutter/wireguard_flutter.dart';
@@ -21,7 +19,6 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final _vpn = VpnService.instance;
 
-  StreamSubscription<VpnStage>? _stageSub;
   VpnStage stage = VpnStage.disconnected;
 
   bool _isLoggedIn = false;
@@ -38,11 +35,11 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     _refreshSession();
-
-    _stageSub = _vpn.stages.listen((s) {
-      if (mounted) setState(() => stage = s);
-    });
+    _vpn.stage.addListener(_onStage);
+    stage = _vpn.stage.value;
   }
+
+  void _onStage() => setState(() => stage = _vpn.stage.value);
 
   Future<void> _refreshSession() async {
     final loggedIn = await _vpn.hasSession;
@@ -77,7 +74,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   void dispose() {
-    _stageSub?.cancel();
+    _vpn.stage.removeListener(_onStage);
     super.dispose();
   }
 
@@ -117,7 +114,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
   String selectedCountry = 'Canada';
   String selectedCity = 'Toronto (vpn1)';
-  String selectedPing = '24';
   String selectedFlag = '🇨🇦';
 
   Future<void> openServerSelection() async {
@@ -151,7 +147,6 @@ class _HomeScreenState extends State<HomeScreen> {
         setState(() {
           selectedCountry = selectedServer['country']!;
           selectedCity = selectedServer['city']!;
-          selectedPing = selectedServer['ping']!;
           selectedFlag = selectedServer['flag']!;
         });
       }
@@ -253,8 +248,12 @@ class _HomeScreenState extends State<HomeScreen> {
                     builder: (context) => ConnectionDetailsScreen(
                       currentCountry: selectedCountry,
                       currentCity: selectedCity,
-                      currentPing: selectedPing,
-                      isConnected: isConnected,
+                      currentFlag: selectedFlag,
+                      onServersTap: () {
+                        Navigator.of(this.context)
+                            .popUntil((route) => route.isFirst);
+                        openServerSelection();
+                      },
                     ),
                   ),
                 );

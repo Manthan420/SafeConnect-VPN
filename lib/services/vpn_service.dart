@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:cryptography/cryptography.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:wireguard_flutter/wireguard_flutter.dart';
@@ -47,7 +48,26 @@ class VpnService {
       ? 'username'
       : 'username_${Uri.encodeComponent(_apiBase)}';
 
-  Stream<VpnStage> get stages => _wg.vpnStageSnapshot;
+  // One native subscription shared by all screens: a second EventChannel listen would replace the first.
+  late final ValueNotifier<VpnStage> stage = _watchStage();
+  DateTime? connectedSince;
+  String? tunnelIp;
+
+  ValueNotifier<VpnStage> _watchStage() {
+    final notifier = ValueNotifier(VpnStage.disconnected);
+    _wg.vpnStageSnapshot.listen((s) {
+      if (s == VpnStage.connected) connectedSince ??= DateTime.now();
+      if (s == VpnStage.disconnected) connectedSince = null;
+      notifier.value = s;
+    });
+    return notifier;
+  }
+
+  /// First address on the `Address =` line of a WireGuard config, without the mask.
+  static String? addressFromConfig(String config) => RegExp(
+        r'^\s*Address\s*=\s*([^\s,/]+)',
+        multiLine: true,
+      ).firstMatch(config)?.group(1);
 
   Future<bool> get hasSession async =>
       await _storage.read(key: _tokenKey) != null;
@@ -144,6 +164,8 @@ class VpnService {
       '[Interface]',
       '[Interface]\nPrivateKey = $privateKey',
     );
+
+    tunnelIp = addressFromConfig(config);
 
     if (!_initialized) {
       await _wg.initialize(interfaceName: _tunnelName);
